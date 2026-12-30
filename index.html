@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Git Commands Explained</title>
+<meta name="claude:search" content="Animated Git command reference website. An animated commit graph and workflow diagram introduce a searchable, filterable list of about 100 Git commands grouped by topic, each with a one-line explanation and a copy button. Dark and light modes, orange and violet palette. Similar to a Git cheat sheet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F7FB;--tx:#16182A;--mut:#5B6078;--panel:#fff;--line:#DDE0EE;--acc:#C93A1B;--vio:#6D4AD8;--code:#14162A;--codetx:#E9EBFA;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F1A;--tx:#ECEEFB;--mut:#9DA2C0;--panel:#171929;--line:#2A2D47;--acc:#FF7A52;--vio:#A58BFF;--code:#090A13;--on:#1A0A05;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0F1A;--tx:#ECEEFB;--mut:#9DA2C0;--panel:#171929;--line:#2A2D47;--acc:#FF7A52;--vio:#A58BFF;--code:#090A13;--on:#1A0A05;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 1rem/1.6 'Space Grotesk',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.hero{padding:44px 0 26px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.tag{font:600 .8rem 'Fira Code',monospace;color:var(--vio);letter-spacing:.04em}
+h1{font-size:clamp(2.3rem,7vw,4.4rem);line-height:1;letter-spacing:-.04em;margin:10px 0 14px;font-weight:700}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:0;max-width:44ch}
+.graph{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px}
+.ln{fill:none;stroke-width:4;stroke-linecap:round}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s ease forwards;animation-delay:var(--d)}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cm{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .5s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d)}
+@keyframes pop{to{transform:scale(1)}}
+.gt{font:600 12px 'Fira Code',monospace;fill:var(--mut);opacity:0;animation:fi .6s forwards;animation-delay:var(--d)}
+@keyframes fi{to{opacity:1}}
+.flow{margin:12px 0 6px;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;font-weight:500;font-size:.9rem;position:relative}
+.node small{display:block;color:var(--mut);font:400 .72rem 'Fira Code',monospace;margin-top:2px}
+.node::after{content:"";position:absolute;inset:0;border-radius:14px;border:2px solid var(--acc);opacity:0;animation:lit 6s infinite;animation-delay:calc(var(--n)*1.5s)}
+@keyframes lit{0%,22%{opacity:1}30%,100%{opacity:0}}
+.cmdl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font:600 .78rem 'Fira Code',monospace;color:var(--acc);margin-bottom:4px;padding:0 12.5%}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 0;margin-top:20px}
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
+.search:focus-within{border-color:var(--acc)}
+.search b{font:600 1rem 'Fira Code',monospace;color:var(--acc)}
+.search input{flex:1;border:0;background:none;color:var(--tx);font:400 .95rem 'Fira Code',monospace;padding:14px 0;min-width:0}
+.search input:focus{outline:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:thin}
+.chip{flex:none;font:500 .85rem 'Space Grotesk',sans-serif;border:1.5px solid var(--line);background:none;color:var(--mut);border-radius:999px;padding:7px 15px;cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--tx)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.count{color:var(--mut);font-size:.85rem;margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;padding-bottom:60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;opacity:0;animation:up .5s forwards;animation-delay:calc(var(--i)*22ms);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--vio);transform:translateY(-3px)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cat{font:600 .7rem 'Fira Code',monospace;color:var(--vio);text-transform:uppercase;letter-spacing:.08em}
+.cmd{display:flex;background:var(--code);border-radius:10px;overflow:hidden}
+.cmd code{flex:1;color:var(--codetx);font:400 .85rem/1.5 'Fira Code',monospace;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.cmd code::before{content:"$ ";color:#FF7A52}
+.cp{border:0;border-left:1px solid #2A2D47;background:#1C1F36;color:#B9BDDA;font:600 .75rem 'Fira Code',monospace;padding:0 13px;cursor:pointer;min-width:64px}
+.cp:hover{color:#fff;background:#2A2D4D}.cp.ok{color:#7BE0A0}
+.card p{margin:0;color:var(--mut);font-size:.92rem}
+.empty{text-align:center;color:var(--mut);padding:60px 0;font-family:'Fira Code',monospace;display:none}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:.85rem}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.cmdl{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dr{stroke-dashoffset:0}.cm{transform:none}.gt,.card{opacity:1}.node::after{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<div><div class="tag">git --help</div><h1>Git commands, <span>explained.</span></h1><p class="sub">About 100 commands grouped by what you’re trying to do, each with a plain-English use. Search, filter and copy.</p></div>
+<svg class="graph" viewBox="0 0 560 170" role="img" aria-label="Animated Git branch graph: a feature branch splits from main and merges back">
+<path class="ln dr" pathLength="1" d="M30 125H530" stroke="#6D4AD8" style="--d:.1s"/>
+<path class="ln dr" pathLength="1" d="M150 125C175 125 185 45 215 45H335C365 45 375 125 405 125" stroke="#FF7A52" style="--d:1s"/>
+<g fill="var(--panel)" stroke-width="4"><circle class="cm" cx="30" cy="125" r="9" stroke="#6D4AD8" style="--d:.2s"/><circle class="cm" cx="90" cy="125" r="9" stroke="#6D4AD8" style="--d:.5s"/><circle class="cm" cx="150" cy="125" r="9" stroke="#6D4AD8" style="--d:.8s"/>
+<circle class="cm" cx="230" cy="45" r="9" stroke="#FF7A52" style="--d:1.7s"/><circle class="cm" cx="320" cy="45" r="9" stroke="#FF7A52" style="--d:2.1s"/>
+<circle class="cm" cx="405" cy="125" r="9" stroke="#6D4AD8" style="--d:2.6s"/><circle class="cm" cx="470" cy="125" r="9" stroke="#6D4AD8" style="--d:2.9s"/><circle class="cm" cx="530" cy="125" r="9" stroke="#6D4AD8" style="--d:3.2s"/></g>
+<text class="gt" x="30" y="156" style="--d:.4s">main</text><text class="gt" x="250" y="26" style="--d:1.6s">feature/login</text><text class="gt" x="378" y="156" style="--d:2.7s">git merge</text>
+</svg></div>
+<div class="cmdl"><span>git add</span><span>git commit</span><span>git push</span></div>
+<div class="flow" aria-label="Git workflow"><div class="node" style="--n:0">Working directory<small>your files</small></div><div class="node" style="--n:1">Staging area<small>index</small></div><div class="node" style="--n:2">Local repo<small>commits</small></div><div class="node" style="--n:3">Remote<small>GitHub</small></div></div>
+</div>
+<div class="bar"><div class="wrap"><label class="search"><b>&gt;</b><input id="q" type="search" placeholder="search, e.g. undo, branch, stash" autocomplete="off" aria-label="Search Git commands"></label><div class="chips" id="chips" role="group" aria-label="Categories"></div></div></div>
+<main class="wrap"><div class="count" id="count" aria-live="polite"></div><div class="grid" id="grid"></div><div class="empty" id="empty">$ git: no such command. Try another word.</div></main>
+<footer><div class="wrap">Tip: run <code>git help &lt;command&gt;</code> to open the full manual for any command.</div></footer>
+<script>
+var D=[
+["Setup","git --version","Show the installed Git version"],
+["Setup","git config --global user.name \"Your Name\"","Set the name on your commits"],
+["Setup","git config --global user.email \"you@mail.com\"","Set the email on your commits"],
+["Setup","git config --global init.defaultBranch main","Name new repos’ first branch main"],
+["Setup","git config --list","Show all current settings"],
+["Setup","git config --global alias.st status","Create a shortcut: git st"],
+["Setup","git help commit","Open the manual for a command"],
+["Start","git init","Turn the current folder into a Git repo"],
+["Start","git clone https://github.com/user/repo.git","Copy a remote repo to your computer"],
+["Start","git clone --depth 1 <url>","Clone only the latest snapshot (faster)"],
+["Start","git clone -b dev <url>","Clone and check out a specific branch"],
+["Stage & Commit","git status","See changed, staged and untracked files"],
+["Stage & Commit","git add file.txt","Stage one file for the next commit"],
+["Stage & Commit","git add .","Stage all changes in this folder"],
+["Stage & Commit","git add -p","Choose which pieces of a file to stage"],
+["Stage & Commit","git commit -m \"message\"","Save staged changes as a commit"],
+["Stage & Commit","git commit -am \"message\"","Stage tracked files and commit in one step"],
+["Stage & Commit","git commit --amend","Edit the last commit’s message or contents"],
+["Stage & Commit","git rm file.txt","Delete a file and stage the deletion"],
+["Stage & Commit","git rm --cached file.txt","Stop tracking a file but keep it on disk"],
+["Stage & Commit","git mv old.txt new.txt","Rename or move a file and stage it"],
+["Inspect","git log","Show commit history"],
+["Inspect","git log --oneline --graph --all","Compact history drawn as a branch graph"],
+["Inspect","git log -p file.txt","History of one file with the changes"],
+["Inspect","git log --author=\"Name\"","Commits by one person"],
+["Inspect","git diff","Unstaged changes"],
+["Inspect","git diff --staged","Changes that are staged for commit"],
+["Inspect","git diff main..feature","Compare two branches"],
+["Inspect","git show HEAD","Show the latest commit in detail"],
+["Inspect","git blame file.txt","Who last changed each line"],
+["Inspect","git shortlog -sn","Commit counts per author"],
+["Inspect","git grep \"text\"","Search tracked files for text"],
+["Inspect","git reflog","History of where HEAD has been (rescue tool)"],
+["Branches","git branch","List local branches"],
+["Branches","git branch -a","List local and remote branches"],
+["Branches","git branch feature","Create a branch"],
+["Branches","git switch feature","Move to a branch"],
+["Branches","git switch -c feature","Create a branch and move to it"],
+["Branches","git checkout feature","Older way to switch branches"],
+["Branches","git branch -m new-name","Rename the current branch"],
+["Branches","git branch -d feature","Delete a merged branch"],
+["Branches","git branch -D feature","Force delete a branch"],
+["Branches","git branch -vv","Show branches with their upstream and last commit"],
+["Merge & Rebase","git merge feature","Merge a branch into the current one"],
+["Merge & Rebase","git merge --no-ff feature","Always create a merge commit"],
+["Merge & Rebase","git merge --abort","Cancel a merge that has conflicts"],
+["Merge & Rebase","git rebase main","Replay your commits on top of main"],
+["Merge & Rebase","git rebase -i HEAD~3","Edit, squash or reorder the last 3 commits"],
+["Merge & Rebase","git rebase --continue","Carry on after fixing a rebase conflict"],
+["Merge & Rebase","git rebase --abort","Cancel a rebase"],
+["Merge & Rebase","git cherry-pick abc123","Copy one commit onto the current branch"],
+["Merge & Rebase","git mergetool","Open a visual tool to resolve conflicts"],
+["Remote","git remote -v","List remotes and their URLs"],
+["Remote","git remote add origin <url>","Connect your repo to a remote"],
+["Remote","git remote set-url origin <url>","Change a remote’s URL"],
+["Remote","git remote remove origin","Disconnect a remote"],
+["Remote","git fetch","Download new commits without merging"],
+["Remote","git fetch --prune","Fetch and remove deleted remote branches"],
+["Remote","git pull","Fetch and merge from the remote"],
+["Remote","git pull --rebase","Fetch and rebase instead of merging"],
+["Remote","git push","Upload your commits"],
+["Remote","git push -u origin main","Push and set the upstream branch"],
+["Remote","git push origin --delete feature","Delete a remote branch"],
+["Remote","git push --force-with-lease","Safer force push after rewriting history"],
+["Undo","git restore file.txt","Discard unstaged changes in a file"],
+["Undo","git restore --staged file.txt","Unstage a file but keep the changes"],
+["Undo","git reset --soft HEAD~1","Undo last commit, keep changes staged"],
+["Undo","git reset --mixed HEAD~1","Undo last commit, keep changes unstaged"],
+["Undo","git reset --hard HEAD~1","Undo last commit and throw away changes"],
+["Undo","git revert abc123","Make a new commit that undoes an old one"],
+["Undo","git clean -n","Preview untracked files that would be deleted"],
+["Undo","git clean -fd","Delete untracked files and folders"],
+["Undo","git checkout abc123 -- file.txt","Restore a file from an older commit"],
+["Stash","git stash","Shelve your uncommitted changes"],
+["Stash","git stash -u","Stash untracked files too"],
+["Stash","git stash push -m \"wip\"","Stash with a name"],
+["Stash","git stash list","List your stashes"],
+["Stash","git stash pop","Reapply the latest stash and remove it"],
+["Stash","git stash apply","Reapply a stash and keep it"],
+["Stash","git stash drop","Delete a stash"],
+["Stash","git stash clear","Delete all stashes"],
+["Tags","git tag","List tags"],
+["Tags","git tag v1.0","Mark the current commit with a lightweight tag"],
+["Tags","git tag -a v1.0 -m \"Release 1.0\"","Create an annotated tag"],
+["Tags","git push origin v1.0","Push one tag"],
+["Tags","git push --tags","Push all tags"],
+["Tags","git tag -d v1.0","Delete a local tag"],
+["Advanced","git bisect start","Begin a binary search for the commit that broke things"],
+["Advanced","git bisect bad","Mark the current commit as broken"],
+["Advanced","git bisect good v1.0","Mark a known good commit"],
+["Advanced","git bisect reset","Finish bisecting"],
+["Advanced","git worktree add ../fix fix-branch","Check out another branch in a new folder"],
+["Advanced","git submodule add <url>","Add another repo inside this one"],
+["Advanced","git submodule update --init --recursive","Fetch submodule contents"],
+["Advanced","git archive -o app.zip HEAD","Export the current files as a zip"],
+["Advanced","git gc","Clean up and compress the repo"],
+["Advanced","git fsck","Check the repo for corruption"],
+["Advanced","git ls-files","List files Git is tracking"],
+["Advanced","git describe --tags","Name a commit by the nearest tag"],
+["Advanced","git rev-parse HEAD","Print the full hash of the current commit"],
+["Advanced","git restore --source=HEAD~2 file.txt","Bring back a file as it was 2 commits ago"]
+];
+var cats=["All"].concat(D.map(function(d){return d[0]}).filter(function(c,i,a){return a.indexOf(c)===i}));
+var cur="All",q=document.getElementById("q"),grid=document.getElementById("grid"),chips=document.getElementById("chips");
+cats.forEach(function(c){var b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",c==="All");b.onclick=function(){cur=c;chips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===b)});render()};chips.appendChild(b)});
+function copy(t,btn){function ok(){btn.textContent="Copied";btn.classList.add("ok");setTimeout(function(){btn.textContent="Copy";btn.classList.remove("ok")},1400)}
+function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()}
+function render(){var s=q.value.trim().toLowerCase(),n=0;grid.textContent="";
+D.forEach(function(d){if(cur!=="All"&&d[0]!==cur)return;if(s&&(d[0]+" "+d[1]+" "+d[2]).toLowerCase().indexOf(s)<0)return;
+var c=document.createElement("div");c.className="card";c.style.setProperty("--i",Math.min(n,24));n++;
+var a=document.createElement("div");a.className="cat";a.textContent=d[0];
+var w=document.createElement("div");w.className="cmd";var co=document.createElement("code");co.textContent=d[1];
+var b=document.createElement("button");b.className="cp";b.textContent="Copy";b.setAttribute("aria-label","Copy "+d[1]);b.onclick=function(){copy(d[1],b)};
+w.appendChild(co);w.appendChild(b);var p=document.createElement("p");p.textContent=d[2];
+c.appendChild(a);c.appendChild(w);c.appendChild(p);grid.appendChild(c)});
+document.getElementById("count").textContent=n+" command"+(n===1?"":"s");document.getElementById("empty").style.display=n?"none":"block"}
+q.addEventListener("input",render);
+document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}else if(e.key==="Escape"){q.value="";q.blur();render()}});
+render();
+</script>
+</body>
+</html>
